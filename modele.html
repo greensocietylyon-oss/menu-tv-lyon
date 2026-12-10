@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- La télé passe les pages web en « mode sombre » automatique, qui fausse les couleurs : en se déclarant
+     compatible clair ET sombre, la page n'est plus assombrie (ses couleurs sont toutes fixées dans le CSS). -->
+<meta name="color-scheme" content="light dark">
+<style>:root{color-scheme:light dark}</style>
+<title>Menu TV — Green Society Lyon</title>
+<!-- Modèle de l'écran TV. Ne pas modifier pour la mise à jour de la semaine : on change carte.json, puis « node rendre.mjs ». -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:ital,wght@0,500;1,400&display=block" rel="stylesheet">
+<style>
+:root {
+  --gs-vert: #15582B; --gs-anis: #E1F5BA; --gs-creme: #F4EFE4; --gs-noir: #1A1F1B;
+  --f-titre: 'Poppins', sans-serif; --f-texte: 'Lora', serif;
+}
+body.clair  { --fond: var(--gs-creme); --carte: #FFFFFF; --titre: var(--gs-vert); --doux: #56625A;
+              --bande-fond: var(--gs-vert); --bande-encre: #FFFFFF; --bande-doux: var(--gs-anis); }
+body.sombre { --fond: var(--gs-vert); --carte: var(--gs-creme); --titre: #FFFFFF; --doux: rgba(255,255,255,.82);
+              --bande-fond: var(--gs-creme); --bande-encre: var(--gs-vert); --bande-doux: var(--gs-vert); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  background: var(--fond); color: var(--gs-noir); font-family: var(--f-texte);
+  display: flex; flex-direction: column; padding: 34px 36px 28px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* En-tête : logo à gauche, titre de l'écran à droite */
+header { display: flex; align-items: center; justify-content: space-between; height: 92px; margin-bottom: 30px; flex: none; }
+.logo svg { height: 62px; width: auto; display: block; }
+.titre { text-align: right; }
+.kicker { font: 500 19px/1 var(--f-titre); letter-spacing: .14em; text-transform: uppercase; color: var(--doux); margin-bottom: 12px; }
+h1 { font: 600 58px/1 var(--f-titre); letter-spacing: .06em; text-transform: uppercase; color: var(--titre); }
+
+/* Les 4 colonnes */
+main { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; min-height: 0; }
+.col { position: relative; background: var(--carte); border-radius: 20px; overflow: hidden;
+       display: flex; flex-direction: column; min-height: 0; }
+body.clair .col { box-shadow: 0 0 0 1px rgba(26,31,27,.07), 0 6px 18px rgba(26,31,27,.06); }
+
+.tete { background: var(--fam); color: #FFFFFF; display: flex; align-items: center; gap: 16px;
+        padding: 0 24px; height: 104px; flex: none; }
+.pastille { width: 70px; height: 70px; border-radius: 50%; background: #FFFFFF; color: var(--fam); flex: none;
+            display: grid; place-items: center; box-shadow: 0 0 0 5px rgba(255,255,255,.18); }
+.pastille svg { width: 42px; height: 42px; }
+.nom { font: 600 29px/1.08 var(--f-titre); letter-spacing: .05em; text-transform: uppercase; }
+.sous { font: italic 400 20px/1.2 var(--f-texte); opacity: .88; margin-top: 5px; }
+
+.prix { background: var(--pale); color: var(--fam); padding: 16px 22px 14px; flex: none; }
+.prix-g { display: flex; align-items: baseline; gap: 6px; font: 600 70px/1 var(--f-titre); letter-spacing: -.01em; }
+.prix-g small { font: 500 30px/1 var(--f-titre); letter-spacing: 0; }
+.prix-sous { font: italic 400 23px/1.25 var(--f-texte); color: var(--gs-noir); opacity: .78; margin-top: 8px; }
+.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.format { text-align: center; padding: 0 8px; min-width: 0; }
+.e { font-size: .6em; margin-left: .1em; letter-spacing: 0; }
+.format + .format { border-left: 2px solid color-mix(in srgb, var(--fam) 22%, transparent); }
+.format .q { font: 500 24px/1 var(--f-titre); letter-spacing: .04em; color: var(--gs-noir); opacity: .72; }
+.format .p { font: 600 var(--tp, 56px)/56px var(--f-titre); height: 56px; margin-top: 8px; white-space: nowrap; letter-spacing: -.02em; }
+.format .pg { font: italic 400 21px/1 var(--f-texte); color: var(--gs-noir); opacity: .72; margin-top: 6px; min-height: 21px; white-space: nowrap; }
+.palier { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 16px;
+          background: rgba(255,255,255,.72); border-radius: 12px; padding: 8px 14px; }
+.palier .l { font: 500 19px/1 var(--f-titre); letter-spacing: .12em; text-transform: uppercase; color: var(--gs-noir); opacity: .78; }
+.palier .v { font: 600 36px/1 var(--f-titre); color: var(--fam); white-space: nowrap; }
+.palier .v small { font: 500 22px/1 var(--f-titre); }
+.coupure { position: relative; }
+.coupure::after { content: ''; position: absolute; left: 50%; top: 4%; bottom: 4%; width: 2px; background: var(--doux); opacity: .35; }
+
+ul { list-style: none; padding: 6px 18px 14px; flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
+li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px;
+     padding: .36em 0; border-bottom: 2px solid rgba(26,31,27,.09);
+     font: 500 var(--taille, 38px)/1.12 var(--f-texte); color: var(--gs-noir); }
+li:last-child { border-bottom: 0; }
+li > .n { white-space: nowrap; }
+ul.coupe li > .n { white-space: normal; }   /* nom long sur 2 lignes si ça permet d'écrire plus gros */
+ul.serre li { padding: .2em 0; }
+ul.serre .tag { font-size: 13px; padding: 6px 10px 5px; }
+.diam { width: .62em; height: .62em; color: #B5172A; flex: none; margin-left: -4px; }
+/* Drapeau du pays de culture, devant le nom (taille liée à celle du texte) */
+.drap { width: .78em; height: .52em; display: inline-block; vertical-align: .09em; border-radius: 3px; margin-right: .26em;
+        box-shadow: 0 0 0 1.5px rgba(26,31,27,.16), 0 1px 3px rgba(26,31,27,.18); }
+.tag { font: 600 15px/1 var(--f-titre); letter-spacing: .12em; text-transform: uppercase;
+       padding: 8px 12px 7px; border-radius: 999px; white-space: nowrap; }
+.tag.nouveau { background: var(--gs-vert); color: #FFFFFF; }
+.tag.promo { background: var(--gs-anis); color: var(--gs-vert); box-shadow: inset 0 0 0 2.5px var(--gs-vert); font-size: 21px; letter-spacing: .02em; padding: 8px 14px 7px; }
+.bandeau .tag.promo { font-size: 26px; padding: 10px 18px 9px; box-shadow: none; }
+
+/* Tampon de famille : petit, toujours dans le coin bas droit de la carte (façon étiquette tamponnée) */
+.sceau { position: absolute; right: 10px; bottom: 10px; width: 96px; height: 96px;
+         transform: rotate(-10deg); z-index: 2; pointer-events: none; }
+.sceau svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Écran avec photo : en-tête plus haut pour laisser la photo bien visible au centre */
+body.avec-photo header { height: 122px; margin-bottom: 20px; }
+body.avec-photo.sombre .titre, body.avec-photo.sombre .logo { filter: drop-shadow(0 2px 10px rgba(10,40,20,.45)); }
+
+/* Bandeau « à ne pas manquer » (facultatif) */
+.bandeau { flex: none; margin-top: 24px; height: 84px; border-radius: 20px; background: var(--bande-fond); color: var(--bande-encre);
+           display: flex; align-items: center; gap: 28px; padding: 0 32px; }
+.b-label { font: 500 18px/1 var(--f-titre); letter-spacing: .14em; text-transform: uppercase; color: var(--bande-doux); opacity: .9; }
+.b-item { display: flex; align-items: center; gap: 18px; }
+.b-item + .b-item { padding-left: 28px; border-left: 2px solid color-mix(in srgb, var(--bande-encre) 25%, transparent); }
+.b-nom { font: 600 32px/1 var(--f-titre); letter-spacing: .02em; }
+.b-detail { font: italic 400 28px/1 var(--f-texte); opacity: .9; }
+
+footer { flex: none; display: flex; justify-content: space-between; align-items: center; margin-top: 22px;
+         font: italic 400 22px/1 var(--f-texte); color: var(--doux); }
+footer .droite { font: 500 20px/1 var(--f-titre); letter-spacing: .04em; font-style: normal; }
+
+/* Alerte visible si une colonne déborde encore à la taille minimale */
+.col.deborde { outline: 6px solid #E0201B; outline-offset: -6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo"></div>
+  <div class="titre"><div class="kicker">Le menu de la semaine</div><h1 id="titre"></h1></div>
+</header>
+<main id="colonnes"></main>
+<div id="bandeau"></div>
+<footer><span id="pied-g"></span><span class="droite" id="pied-d"></span></footer>
+
+<script>
+/*__DONNEES__*/
+// Mode « télé en direct » : la page est chargée par tv.html, qui lui donne l'écran à afficher
+const EN_DIRECT = !window.ECRAN && window.parent !== window && typeof parent.donneesEcran === 'function';
+if (EN_DIRECT) {
+  Object.assign(window, parent.donneesEcran(new URLSearchParams(location.search).get('ecran')));
+  // les touches de la télécommande arrivent parfois dans l'écran plutôt que dans tv.html : on les renvoie
+  document.addEventListener('keydown', e => { if (parent.touche) parent.touche(e); });
+}
+
+// Codification des familles (charte Green Society : pochons, étiquettes, fiches)
+const FAMILLES = {
+  'high-effect':     { fam: '#4C2E6E', pale: '#EADCF1', icone: 'eclair',   label: 'High Effect' },
+  'green-selection': { fam: '#B5172A', pale: '#F6E1E2', icone: 'diamant',  label: 'Green Selection' },
+  'indoor':          { fam: '#1E3A6E', pale: '#DCE6F6', icone: 'maison',   label: 'Indoor' },
+  'natural-light':   { fam: '#3E7A2D', pale: '#E3F1C4', icone: 'soleil',   label: 'Natural Light' },
+  'resine':          { fam: '#6B431E', pale: '#F0E1C9', icone: 'hexagone', label: 'Résine' },
+  'pollen':          { fam: '#6B431E', pale: '#F0E1C9', icone: 'hexagone', label: 'Pollen' }
+};
+// Tampon : disque pâle, double filet, nom de la famille en haut et « Green Society » en bas (lisibles à l'endroit), icône au centre
+function sceau(f, id) {
+  const rh = 71, rb = 86;   // rayon de la ligne de base : texte du haut (posé dessus) / du bas (suspendu dessous)
+  const lg = f.label.length > 11 ? 17 : 21;   // noms longs (Green Selection) un peu plus petits
+  return `<svg viewBox="0 0 200 200">
+    <defs>
+      <path id="haut-${id}" d="M${100 - rh},100 A${rh},${rh} 0 0,1 ${100 + rh},100"/>
+      <path id="bas-${id}" d="M${100 - rb},100 A${rb},${rb} 0 0,0 ${100 + rb},100"/>
+    </defs>
+    <circle cx="100" cy="100" r="97" fill="${f.pale}" stroke="${f.fam}" stroke-width="4"/>
+    <circle cx="100" cy="100" r="91" fill="none" stroke="${f.fam}" stroke-width="1.3" opacity=".5"/>
+    <circle cx="100" cy="100" r="64" fill="#FFFFFF" fill-opacity=".6" stroke="${f.fam}" stroke-width="2.2"/>
+    <g font-family="Poppins" font-weight="600" fill="${f.fam}" text-anchor="middle">
+      <text font-size="${lg}" letter-spacing="2.2"><textPath href="#haut-${id}" startOffset="50%">${esc(f.label.toUpperCase())}</textPath></text>
+      <text font-size="15" letter-spacing="2.4"><textPath href="#bas-${id}" startOffset="50%">GREEN SOCIETY</textPath></text>
+    </g>
+    <circle cx="22" cy="100" r="3.2" fill="${f.fam}"/><circle cx="178" cy="100" r="3.2" fill="${f.fam}"/>
+    <g transform="translate(64 64) scale(3)" color="${f.fam}" fill="none" stroke="${f.fam}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONES[f.icone]}</g>
+  </svg>`;
+}
+const ICONES = {
+  eclair:   '<path d="M13.5 2 4.5 13.6h6.6L9.9 22l9.1-11.8h-6.7L13.5 2Z" fill="currentColor" stroke="none"/>',
+  diamant:  '<path d="M6.2 3.5h11.6L22 9.2 12 21 2 9.2Z"/><path d="M2 9.2h20"/><path d="M9.6 3.5 8 9.2l4 11.8 4-11.8-1.6-5.7"/>',
+  maison:   '<path d="M3 11 12 3.5l9 7.5"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M10 20.5v-5.5h4v5.5"/>',
+  soleil:   '<circle cx="7" cy="7" r="3"/><path d="M7 1v1.6M7 11.4V13M1 7h1.6M11.4 7H13"/><path d="M16.5 22v-8.5"/><path d="M16.5 16c0-3.4 2.1-5.5 5.3-5.5 0 3.4-2.1 5.5-5.3 5.5Z"/><path d="M16.5 18.2c0-2.8-1.9-4.7-4.7-4.7 0 2.8 1.9 4.7 4.7 4.7Z"/>',
+  hexagone: '<path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3Z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8Z"/>'
+};
+// Drapeaux (dessinés ici : Windows n'affiche pas les émojis drapeaux). Code pays ISO dans carte.json : "origine": "FR".
+const DRAPEAUX = {
+  FR: '<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#FFF"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+  IT: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#FFF"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+  CH: '<rect width="30" height="20" fill="#DA291C"/><rect x="13" y="4" width="4" height="12" fill="#FFF"/><rect x="9" y="8" width="12" height="4" fill="#FFF"/>',
+  ES: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+  CZ: '<rect width="30" height="10" fill="#FFF"/><rect y="10" width="30" height="10" fill="#D7141A"/><path d="M0 0 15 10 0 20Z" fill="#11457E"/>',
+  AT: '<rect width="30" height="20" fill="#C8102E"/><rect y="6.67" width="30" height="6.67" fill="#FFF"/>',
+  NL: '<rect width="30" height="6.67" fill="#AE1C28"/><rect y="6.67" width="30" height="6.67" fill="#FFF"/><rect y="13.33" width="30" height="6.67" fill="#21468B"/>',
+  DE: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>',
+  PT: '<rect width="30" height="20" fill="#DA291C"/><rect width="12" height="20" fill="#046A38"/><circle cx="12" cy="10" r="3.6" fill="#FFE900"/>',
+  US: '<rect width="30" height="20" fill="#FFF"/>' + [0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 20 / 13}" width="30" height="${20 / 13}" fill="#B22234"/>`).join('') +
+      '<rect width="13" height="10.77" fill="#3C3B6E"/>' + [[2.5,2.2],[6.5,2.2],[10.5,2.2],[4.5,5.4],[8.5,5.4],[2.5,8.6],[6.5,8.6],[10.5,8.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="#FFF"/>`).join('')
+};
+const drapeau = code => DRAPEAUX[String(code || '').toUpperCase()]
+  ? `<svg class="drap" viewBox="0 0 30 20" preserveAspectRatio="none">${DRAPEAUX[String(code).toUpperCase()]}</svg>` : '';
+const svg = (nom, cls) => `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONES[nom]}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nombre = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
+const euro = n => nombre(n) + ' €';
+const euroH = n => nombre(n) + '<span class="e">€</span>';   // gros prix : signe € réduit
+
+function prixHTML(p) {
+  if (!p) return '';
+  if (p.formats) {
+    const avecPg = p.formats.some(f => f[2] != null);
+    let h = `<div class="formats">${p.formats.map(([q, v, g]) =>
+      `<div class="format"><div class="q">${esc(q)}</div><div class="p">${euroH(v)}</div>` +
+      (avecPg ? `<div class="pg">${g != null ? euro(g) + '/g' : 'le gramme'}</div>` : '') + `</div>`).join('')}</div>`;
+    if (p.palier) h += `<div class="palier"><span class="l">Dès ${esc(p.palier.des)}</span><span class="v">${euroH(p.palier.gramme)}<small> / g</small></span></div>`;
+    return h;
+  }
+  const sous = p.texte ? esc(p.texte) : (p.jusqua ? `dégressif jusqu’à ${euro(p.jusqua)} / g` : '');
+  return `<div class="prix-g">${euro(p.gramme)}<small>/ g</small></div>${sous ? `<div class="prix-sous">${sous}</div>` : ''}`;
+}
+
+function produitHTML(pr) {
+  let h = `<span class="n">${drapeau(pr.origine)}${esc(pr.nom)}</span>`;   // drapeau dans le nom : il reste devant si le nom passe sur 2 lignes
+  if (pr.selection) h += svg('diamant', 'diam');
+  if (pr.nouveau) h += `<span class="tag nouveau">Nouveau</span>`;
+  if (pr.promo) h += `<span class="tag promo">${esc(pr.promo)}</span>`;
+  return `<li>${h}</li>`;
+}
+
+document.body.className = THEME;
+if (window.FOND && FOND.url) document.body.classList.add('avec-photo');
+
+// Photo de fond : bien visible dans le haut de l'écran, entre le logo et le titre ;
+// voile (vert ou crème) derrière le logo, le titre et sous les cartes pour garder tout lisible.
+function poserFond() {
+  if (!(window.FOND && FOND.url)) return;
+  const W = 1920, c = THEME === 'sombre' ? '21,88,43' : '244,239,228', v = a => `rgba(${c},${a})`;
+  const g = Math.round(document.querySelector('.logo svg').getBoundingClientRect().right) + 30;
+  const d = Math.round(document.getElementById('titre').getBoundingClientRect().left) - 30;
+  const bas = Math.round(document.querySelector('main').getBoundingClientRect().top);
+  const pct = x => (100 * x / W).toFixed(1) + '%';
+  document.body.style.background = [
+    `linear-gradient(to bottom, ${v(0)} 0px, ${v(0)} ${bas - 40}px, ${v(.9)} ${bas + 60}px, ${v(1)} ${bas + 200}px, ${v(1)} 100%)`,
+    `linear-gradient(to right, ${v(.9)} 0%, ${v(.75)} ${pct(g - 60)}, ${v(.04)} ${pct(g + 110)}, ${v(.04)} ${pct(d - 110)}, ${v(.75)} ${pct(d + 60)}, ${v(.9)} 100%)`,
+    `url("${FOND.url}") ${FOND.position || '50% 0%'} / ${FOND.taille || 'cover'} no-repeat ${THEME === 'sombre' ? '#15582B' : '#F4EFE4'}`
+  ].join(', ');
+}
+document.getElementById('logo').innerHTML = LOGO;
+document.getElementById('titre').textContent = ECRAN.titre;
+document.getElementById('pied-g').textContent = PIED.gauche || '';
+document.getElementById('pied-d').textContent = PIED.droite || '';
+
+const nbCol = ECRAN.colonnes.length, coupure = ECRAN.coupure_apres;
+document.getElementById('colonnes').style.gridTemplateColumns = coupure
+  ? `repeat(${coupure}, minmax(0,1fr)) 14px repeat(${nbCol - coupure}, minmax(0,1fr))`
+  : `repeat(${nbCol}, minmax(0,1fr))`;
+document.getElementById('colonnes').innerHTML = ECRAN.colonnes.map((c, i) => {
+  const f = FAMILLES[c.famille] || FAMILLES['indoor'];
+  return (coupure && i === coupure ? '<div class="coupure"></div>' : '') + `<section class="col" style="--fam:${f.fam};--pale:${f.pale}">
+    <div class="tete"><span class="pastille">${svg(f.icone)}</span><div><div class="nom">${esc(c.nom)}</div>${c.sous_titre ? `<div class="sous">${esc(c.sous_titre)}</div>` : ''}</div></div>
+    <div class="prix">${prixHTML(c.prix)}</div>
+    <ul>${(c.produits || []).map(produitHTML).join('')}</ul>
+    <div class="sceau">${sceau(f, i)}</div>
+  </section>`;
+}).join('');
+
+const b = ECRAN.bandeau || [];
+if (b.length) {
+  document.getElementById('bandeau').outerHTML = `<div class="bandeau"><span class="b-label">À ne pas manquer</span>${b.map(i =>
+    `<span class="b-item"><span class="b-nom">${esc(i.nom)}</span>${i.detail ? `<span class="b-detail">${esc(i.detail)}</span>` : ''}${i.promo ? `<span class="tag promo">${esc(i.promo)}</span>` : ''}</span>`).join('')}</div>`;
+}
+
+// Taille du texte : la même pour toutes les colonnes de l'écran, la plus grande possible (44 px max)
+// sans qu'une liste déborde en hauteur. Un nom long passe sur 2 lignes seulement si ça fait gagner au moins 2 px.
+document.fonts.ready.then(() => {
+  // 1) Prix : le plus gros possible (56 px max) sans qu'un montant dépasse sa case — réglé colonne par colonne
+  document.querySelectorAll('.col').forEach(col => {
+    const ps = [...col.querySelectorAll('.format .p')];
+    let tp = 56;
+    const fixer = () => col.style.setProperty('--tp', tp + 'px');
+    fixer();
+    while (tp > 28 && ps.some(p => p.scrollWidth > p.clientWidth)) { tp -= 1; fixer(); }
+  });
+  // 2) Noms de variétés
+  const listes = [...document.querySelectorAll('ul')];
+  const largeurUtile = u => u.clientWidth - parseFloat(getComputedStyle(u).paddingLeft) - parseFloat(getComputedStyle(u).paddingRight);
+  // un nom ou une étiquette ne doit pas non plus passer sous le petit tampon du coin
+  // (le tampon est un disque : on teste la distance au cercle, pas le carré qui l'entoure)
+  const sousTampon = u => { const s = u.closest('.col').querySelector('.sceau'), r = s.getBoundingClientRect();
+    const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, R = s.offsetWidth * 0.485 + 4;
+    return [...u.querySelectorAll('li > *')].some(e => { const q = e.getBoundingClientRect();
+      const dx = Math.max(q.left - cx, 0, cx - q.right), dy = Math.max(q.top - cy, 0, cy - q.bottom);
+      return dx * dx + dy * dy < R * R; }); };
+  const tropLarge = u => [...u.querySelectorAll('.n')].some(n => n.getBoundingClientRect().width +
+    (n.previousElementSibling ? n.previousElementSibling.getBoundingClientRect().width + 12 : 0) > largeurUtile(u) - 8);
+  const deborde = coupe => listes.some(u => u.scrollHeight > u.clientHeight + 1 || sousTampon(u) || (!coupe && tropLarge(u)));
+  let t = 44;
+  // sous 34 px, on resserre aussi l'espace entre les lignes (listes longues)
+  const appliquer = () => listes.forEach(u => { u.style.setProperty('--taille', t + 'px'); u.classList.toggle('serre', t < 34); });
+  const essayer = coupe => { listes.forEach(u => u.classList.toggle('coupe', coupe)); t = 44; appliquer();
+    while (deborde(coupe) && t > 26) { t -= 1; appliquer(); } return t; };
+  const sansCoupe = essayer(false), avecCoupe = essayer(true);
+  if (avecCoupe - sansCoupe < 2) essayer(false);
+  listes.forEach(u => { if (u.scrollHeight > u.clientHeight + 1) u.closest('.col').classList.add('deborde'); });
+  poserFond();
+  document.body.dataset.pret = '1';
+  if (EN_DIRECT && parent.ecranPret) parent.ecranPret(ECRAN.id);
+});
+</script>
+</body>
+</html>

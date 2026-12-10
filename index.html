@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- La télé passe les pages web en « mode sombre » automatique, qui fausse les couleurs : en se déclarant
+     compatible clair ET sombre, la page n'est plus assombrie (ses couleurs sont toutes fixées dans le CSS). -->
+<meta name="color-scheme" content="light dark">
+<style>:root{color-scheme:light dark}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu TV — Green Society Lyon</title>
+<!--
+  Page affichée en continu sur la télé de la boutique (appli Fully Kiosk Browser sur la Google TV).
+  Elle fait tourner les écrans du menu (modele.html) et les vidéos, dans l'ordre et avec les durées de la « boucle ».
+  Les données viennent du Google Sheet tenu par Maxence (si « sheet » est renseigné dans carte.json), sinon de carte.json.
+  Télécommande : chiffres (ou boutons de couleur rouge/vert/jaune/bleu = 1/2/3/4) = aller à un écran et y rester un moment · OK = rester sur l'écran / reprendre · ◀ ▶ = écran précédent / suivant.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #15582B; overflow: hidden; cursor: none; }
+  #scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #15582B; }
+  .diapo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+  .diapo.active { opacity: 1; }
+  video.diapo { object-fit: cover; background: #000; }
+  /* petit repère quand un vendeur a fixé un écran à la télécommande */
+  #repere { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10;
+            font: 600 22px/1 'Poppins', system-ui, sans-serif; letter-spacing: .06em; color: #15582B;
+            background: rgba(225,245,186,.95); border-radius: 999px; padding: 10px 22px; opacity: 0; transition: opacity .3s; }
+  #repere.vu { opacity: 1; }
+  #alerte { position: absolute; right: 14px; top: 10px; z-index: 10; width: 12px; height: 12px; border-radius: 50%;
+            background: #E0A21B; display: none; }
+</style>
+</head>
+<body>
+<div id="scene"><div id="repere"></div><div id="alerte" title="Données hors ligne : dernière version gardée en mémoire"></div></div>
+<script>
+'use strict';
+const scene = document.getElementById('scene');
+const repere = document.getElementById('repere');
+
+// ---------- Mise à l'échelle : la scène fait 1920 × 1080 et s'adapte à l'écran ----------
+// (sur la télé, innerWidth annonce le double de la vraie largeur : on prend la plus petite des mesures)
+function echelle() {
+  const vv = window.visualViewport, de = document.documentElement;
+  const W = Math.min(innerWidth, de.clientWidth || 1e9, (vv && vv.width) || 1e9);
+  const H = Math.min(innerHeight, de.clientHeight || 1e9, (vv && vv.height) || 1e9);
+  const k = Math.min(W / 1920, H / 1080);
+  scene.style.transform = `translate(${(W - 1920 * k) / 2}px, ${(H - 1080 * k) / 2}px) scale(${k})`;
+}
+addEventListener('resize', echelle); echelle(); setInterval(echelle, 5000);
+
+// ---------- Lecture du Google Sheet (onglets publiés en lecture) ----------
+function csv(texte) {
+  const lignes = []; let l = [], c = '', q = false;
+  for (let i = 0; i < texte.length; i++) {
+    const ch = texte[i];
+    if (q) { if (ch === '"') { if (texte[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { l.push(c); c = ''; }
+    else if (ch === '\n') { l.push(c); lignes.push(l); l = []; c = ''; }
+    else if (ch !== '\r') c += ch;
+  }
+  if (c !== '' || l.length) { l.push(c); lignes.push(l); }
+  const [tete, ...corps] = lignes;
+  return corps.filter(r => r.some(v => v.trim() !== ''))
+    .map(r => Object.fromEntries(tete.map((t, i) => [norm(t), (r[i] || '').trim()])));
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// valeur d'une colonne, même si son titre a un complément (« Durée (s) », « Diamant GS »…)
+const g = (o, k) => o[k] !== undefined ? o[k] : (Object.entries(o).find(([n]) => n.startsWith(k + ' '))?.[1] ?? '');
+const oui = v => /^(true|vrai|oui|x|1)$/i.test(String(v || '').trim());
+const num = v => { const n = parseFloat(String(v || '').replace(/[^\d,.\-]/g, '').replace(',', '.')); return isNaN(n) ? null : n; };
+const PAYS = { france: 'FR', suisse: 'CH', italie: 'IT', espagne: 'ES', 'republique tcheque': 'CZ', tchequie: 'CZ', usa: 'US',
+  'etats unis': 'US', autriche: 'AT', 'pays bas': 'NL', allemagne: 'DE', portugal: 'PT' };
+const pays = v => { const n = norm(v); return n.length === 2 ? n.toUpperCase() : (PAYS[n] || Object.entries(PAYS).find(([k]) => n.startsWith(k))?.[1] || ''); };
+const FAMILLES = { 'high effect': 'high-effect', 'green selection': 'green-selection', indoor: 'indoor', 'natural light': 'natural-light',
+  outdoor: 'natural-light', resine: 'resine', pollen: 'pollen' };
+
+async function onglet(id, nom) {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nom)}&t=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error(nom + ' : ' + r.status);
+  const t = await r.text();
+  if (/^\s*</.test(t)) throw new Error(nom + ' : page Google au lieu des données (Sheet non partagé ?)');
+  return csv(t);
+}
+
+// Les écrans (titre, thème, photo) restent dans carte.json ; colonnes, prix, variétés, bandeau et boucle viennent du Sheet.
+async function depuisSheet(base) {
+  const id = base.sheet;
+  const [cols, vars, bandeau, boucle] = await Promise.all(['Colonnes', 'Variétés', 'À ne pas manquer', 'Boucle'].map(n => onglet(id, n)));
+  const d = JSON.parse(JSON.stringify(base));
+  const ecranDe = v => d.ecrans.find(e => norm(e.titre) === norm(v) || norm(e.id) === norm(v));
+  d.ecrans.forEach(e => { e.colonnes = []; e.bandeau = []; });
+  for (const c of cols) {
+    if (g(c, 'afficher') !== '' && !oui(g(c, 'afficher'))) continue;
+    const e = ecranDe(g(c, 'ecran')); if (!e) continue;
+    const formats = [1, 2, 3].map(i => [g(c, 'format ' + i), num(g(c, 'prix ' + i)), num(g(c, 'prix au g ' + i))])
+      .filter(f => f[0] && f[1] != null).map(f => f[2] != null ? f : f.slice(0, 2));
+    const prix = { formats };
+    if (g(c, 'palier des') && num(g(c, 'palier prix au g')) != null) prix.palier = { des: g(c, 'palier des'), gramme: num(g(c, 'palier prix au g')) };
+    e.colonnes.push({ famille: FAMILLES[norm(g(c, 'famille'))] || 'indoor', nom: g(c, 'colonne'), sous_titre: g(c, 'sous titre') || undefined, prix, produits: [] });
+  }
+  for (const v of vars) {
+    if (!g(v, 'variete') || (g(v, 'afficher') !== '' && !oui(g(v, 'afficher')))) continue;
+    const col = d.ecrans.flatMap(e => e.colonnes).find(c => norm(c.nom) === norm(g(v, 'colonne'))); if (!col) continue;
+    const p = { nom: g(v, 'variete') };
+    const o = pays(g(v, 'pays')); if (o) p.origine = o;
+    if (oui(g(v, 'nouveau'))) p.nouveau = true;
+    if (g(v, 'promo')) p.promo = g(v, 'promo');
+    if (oui(g(v, 'diamant'))) p.selection = true;
+    col.produits.push(p);
+  }
+  for (const b of bandeau) {
+    if (!g(b, 'nom') || (g(b, 'afficher') !== '' && !oui(g(b, 'afficher')))) continue;
+    const e = ecranDe(g(b, 'ecran')); if (e) e.bandeau.push({ nom: g(b, 'nom'), detail: g(b, 'detail') || undefined, promo: g(b, 'promo') || undefined });
+  }
+  if (!d.ecrans.some(e => e.colonnes.some(c => c.produits.length))) throw new Error('Sheet sans variété affichable');
+  const bl = boucle.filter(b => g(b, 'quoi') && num(g(b, 'duree')) !== 0).map(b => {
+    const e = ecranDe(g(b, 'quoi')), t = String(g(b, 'touche')).replace(/\D/g, '');
+    return e ? { ecran: e.id, duree: num(g(b, 'duree')) || 20, touche: t } : { video: g(b, 'quoi'), duree: num(g(b, 'duree')), touche: t };
+  });
+  if (bl.length) d.boucle = bl;
+  return d;
+}
+
+// ---------- Données : Sheet → carte.json → dernière version gardée ----------
+let DONNEES = null, LOGOS = {};
+async function charger() {
+  const base = await (await fetch('carte.json?t=' + Date.now(), { cache: 'no-store' })).json();
+  let d = base, horsLigne = false;
+  if (base.sheet) {
+    try { d = await depuisSheet(base); localStorage.setItem('menu-tv', JSON.stringify(d)); }
+    catch (err) { console.warn('Sheet illisible', err); const m = localStorage.getItem('menu-tv'); if (m) d = JSON.parse(m); horsLigne = true; }
+  }
+  document.getElementById('alerte').style.display = horsLigne ? 'block' : 'none';
+  return d;
+}
+async function chargerSur() {   // ne casse jamais l'écran : en cas d'échec total, on garde ce qui tourne
+  try { return await charger(); }
+  catch (e) { const m = localStorage.getItem('menu-tv'); return m ? JSON.parse(m) : DONNEES; }
+}
+
+// Appelé par chaque écran (modele.html) pour récupérer ses données
+window.donneesEcran = id => {
+  const e = DONNEES.ecrans.find(x => x.id === id), theme = e.theme || (DONNEES.themes || ['clair'])[0];
+  const f = e.fond ? (typeof e.fond === 'string' ? { image: e.fond } : e.fond) : null;
+  return { ECRAN: e, THEME: theme, LOGO: LOGOS[theme] || LOGOS.clair, PIED: DONNEES.pied || {},
+           FOND: f ? { url: f.image, taille: f.taille, position: f.position } : null };
+};
+const prets = {};
+window.ecranPret = id => { (prets[id] || []).forEach(r => r()); prets[id] = []; };
+
+// ---------- Construction des diapos ----------
+let diapos = [], courante = -1, minuterie = null, maintien = false, version = 0;
+function boucleDe(d) {
+  return d.boucle && d.boucle.length ? d.boucle : d.ecrans.map((e, i) => ({ ecran: e.id, duree: 20, touche: String(i + 1) }));
+}
+function construire(d) {
+  version++;
+  const anciennes = diapos;
+  const nouvelles = boucleDe(d).map(b => {
+    let el;
+    if (b.ecran) {
+      el = document.createElement('iframe');
+      el.src = `modele.html?ecran=${encodeURIComponent(b.ecran)}&v=${Date.now()}`;   // jamais la version en cache
+      el.tabIndex = -1;
+      el.pret = new Promise(r => (prets[b.ecran] = prets[b.ecran] || []).push(r));
+    } else {
+      el = document.createElement('video');
+      el.src = b.video; el.muted = true; el.playsInline = true; el.preload = 'auto';
+      el.pret = new Promise(r => { el.oncanplay = r; el.onerror = r; });
+    }
+    el.className = 'diapo';
+    scene.insertBefore(el, repere);
+    return { ...b, el };
+  });
+  return Promise.race([Promise.all(nouvelles.map(n => n.pret)), new Promise(r => setTimeout(r, 15000))]).then(() => {
+    diapos = nouvelles;
+    anciennes.forEach(a => setTimeout(() => a.el.remove(), 900));
+  });
+}
+
+function montrer(i, duree) {
+  clearTimeout(minuterie);
+  courante = (i + diapos.length) % diapos.length;
+  const d = diapos[courante];
+  diapos.forEach((x, k) => { x.el.classList.toggle('active', k === courante); if (x.el.tagName === 'VIDEO' && k !== courante) x.el.pause(); });
+  let s = duree ?? d.duree;
+  if (d.el.tagName === 'VIDEO') {
+    d.el.currentTime = 0; d.el.play().catch(() => {});
+    if (!s) { d.el.onended = () => { if (!maintien) suivant(); }; return; }
+  }
+  minuterie = setTimeout(() => { maintien = false; repere.classList.remove('vu'); suivant(); }, (s || 20) * 1000);
+}
+let aRecharger = false;
+async function suivant() {
+  if (aRecharger) { aRecharger = false; const ici = diapos[courante]; await construire(DONNEES);
+    const k = diapos.findIndex(x => ici && (x.ecran ? x.ecran === ici.ecran : x.video === ici.video)); return montrer((k < 0 ? 0 : k) + 1); }
+  montrer(courante + 1);
+}
+
+// ---------- Diagnostic d'affichage (touche 0, ou automatique en test local) ----------
+function diagnostic(s) {
+  let el = document.getElementById('diag');
+  if (!el) { el = document.createElement('div'); el.id = 'diag';
+    el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:20px/1.3 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 12px;white-space:pre';
+    document.body.appendChild(el); }
+  const vv = window.visualViewport || {};
+  el.textContent = `fenêtre ${innerWidth}×${innerHeight} · doc ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}\n` +
+    `écran ${screen.width}×${screen.height} · dpr ${devicePixelRatio} · vv ${Math.round(vv.width)}×${Math.round(vv.height)} ×${vv.scale}\n` +
+    `${scene.style.transform} · sombre ${matchMedia('(prefers-color-scheme: dark)').matches}\n${navigator.userAgent.slice(0, 120)}`;
+  el.style.display = 'block'; clearTimeout(el.t); el.t = setTimeout(() => el.style.display = 'none', s * 1000);
+}
+if (new URLSearchParams(location.search).has('diag')) setTimeout(() => diagnostic(30), 6000);   // tv.html?diag : diagnostic au démarrage
+
+// ---------- Télécommande ----------
+const MAINTIEN = () => (DONNEES && DONNEES.maintien_s) || 90;
+function annoncer(txt) { repere.textContent = txt; repere.classList.add('vu'); }
+// boutons de couleur de la télécommande : rouge = 1, vert = 2, jaune = 3, bleu = 4
+const COULEURS = { ColorF0Red: '1', ColorF1Green: '2', ColorF2Yellow: '3', ColorF3Blue: '4', 403: '1', 404: '2', 405: '3', 406: '4' };
+window.touche = e => {
+  const k = COULEURS[e.key] || COULEURS[e.keyCode] || e.key;
+  if (/^[0-9]$/.test(k)) {
+    const i = diapos.findIndex(x => x.touche === k);
+    if (i >= 0) { maintien = true; montrer(i, MAINTIEN()); annoncer('Écran fixé · OK pour reprendre'); setTimeout(() => repere.classList.remove('vu'), 2500); }
+  } else if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause') {
+    if (maintien) { maintien = false; repere.classList.remove('vu'); montrer(courante); }
+    else { maintien = true; montrer(courante, MAINTIEN()); annoncer('Écran fixé · OK pour reprendre'); setTimeout(() => repere.classList.remove('vu'), 2500); }
+  } else if (k === '0') { diagnostic(10);   // diagnostic d'affichage (10 s)
+  } else if (k === 'ArrowRight' || k === 'MediaTrackNext' || k === 'ChannelUp') { maintien = false; montrer(courante + 1); }
+  else if (k === 'ArrowLeft' || k === 'MediaTrackPrevious' || k === 'ChannelDown') { maintien = false; montrer(courante - 1); }
+  else return;
+  e.preventDefault && e.preventDefault();
+};
+addEventListener('keydown', e => window.touche(e));
+
+// ---------- Démarrage et mises à jour ----------
+(async () => {
+  const [v, b] = await Promise.all(['vert', 'blanc'].map(c => fetch(`assets/logo-horizontal-${c}.svg`).then(r => r.text())));
+  LOGOS = { clair: v, sombre: b };
+  DONNEES = await chargerSur();
+  await construire(DONNEES);
+  montrer(0);
+  // relit les données toutes les quelques minutes ; les changements s'appliquent à la fin de l'écran en cours
+  setInterval(async () => {
+    const d = await chargerSur();
+    if (d && JSON.stringify(d) !== JSON.stringify(DONNEES)) { DONNEES = d; aRecharger = true; }
+  }, ((DONNEES.rafraichir_min) || 5) * 60000);
+  // la nuit, on recharge la page entière (nouvelle version du modèle, mémoire propre)
+  setInterval(() => { if (new Date().getHours() === 4) location.reload(); }, 3600000);
+})();
+</script>
+</body>
+</html>

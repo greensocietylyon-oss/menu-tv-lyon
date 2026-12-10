@@ -1,0 +1,124 @@
+{
+  "boutique": "Lyon — 52 Cours Gambetta",
+  "maj": "2026-12-10",
+  "sheet": "1WS_hd65rue8rtd8oLL3qfFc3T5t6w1bl1FAXcul5F04",
+  "boucle": [
+    { "ecran": "fleurs", "duree": 25, "touche": "1" },
+    { "ecran": "resines-pollens", "duree": 20, "touche": "2" }
+  ],
+  "maintien_s": 90,
+  "rafraichir_min": 5,
+  "pied": {
+    "gauche": "Prix TTC · tarifs dégressifs selon la quantité · Vente réservée aux majeurs",
+    "droite": "Envie de sentir avant de choisir ? Demandez-nous."
+  },
+  "ecrans": [
+    {
+      "id": "fleurs",
+      "titre": "Fleurs",
+      "theme": "sombre",
+      "fond": { "image": "assets/fond-fleurs.jpg", "taille": "2100px auto", "position": "-170px 0px" },
+      "colonnes": [
+        {
+          "famille": "high-effect",
+          "nom": "High Effect",
+          "prix": { "formats": [["1 g", 10], ["5 g", 40, 8], ["10 g", 70, 7]], "palier": { "des": "25 g", "gramme": 6 } },
+          "produits": [
+            { "nom": "California Kush" },
+            { "nom": "Banana Cream", "origine": "US" },
+            { "nom": "Super Silver Haze", "origine": "US" },
+            { "nom": "Lemon Cherry Gelato", "nouveau": true },
+            { "nom": "Mango Star", "origine": "FR", "selection": true }
+          ]
+        },
+        {
+          "famille": "green-selection",
+          "nom": "Green Selection",
+          "sous_titre": "Nos meilleures variétés",
+          "prix": { "formats": [["1 g", 10], ["5 g", 40, 8], ["10 g", 70, 7]], "palier": { "des": "25 g", "gramme": 6 } },
+          "produits": [
+            { "nom": "Moby Dick" },
+            { "nom": "G2 Kush", "origine": "FR", "nouveau": true }
+          ]
+        },
+        {
+          "famille": "indoor",
+          "nom": "Indoor",
+          "sous_titre": "Culture en intérieur",
+          "prix": { "formats": [["1 g", 7], ["5 g", 32.5, 6.5], ["10 g", 60, 6]], "palier": { "des": "25 g", "gramme": 5.5 } },
+          "produits": [
+            { "nom": "Amnésia", "origine": "CZ" },
+            { "nom": "Plutonium", "origine": "US" },
+            { "nom": "AK-47", "origine": "CH" },
+            { "nom": "Strawberry Fritter", "origine": "FR", "nouveau": true }
+          ]
+        },
+        {
+          "famille": "natural-light",
+          "nom": "Natural Light",
+          "sous_titre": "Culture à la lumière naturelle",
+          "prix": { "formats": [["1 g", 5], ["5 g", 20, 4], ["10 g", 30, 3]], "palier": { "des": "25 g", "gramme": 2.5 } },
+          "produits": [
+            { "nom": "OG Kush CBG" },
+            { "nom": "Tutti Frutti", "nouveau": true },
+            { "nom": "White Kush", "nouveau": true }
+          ]
+        }
+      ],
+      "bandeau": []
+    },
+    {
+      "id": "resines-pollens",
+      "titre": "Résines & pollens",
+      "theme": "clair",
+      "fond": { "image": "assets/fond-resines.webp", "taille": "860px auto", "position": "394px -22px" },
+      "coupure_apres": 2,
+      "colonnes": [
+        {
+          "famille": "resine",
+          "nom": "Résine",
+          "sous_titre": "CBD",
+          "prix": { "formats": [["2 g", 15], ["5 g", 30], ["15 g", 80]] },
+          "produits": [
+            { "nom": "Afghan", "origine": "FR" },
+            { "nom": "Libanais Rouge", "origine": "FR" },
+            { "nom": "Finger Hash", "origine": "FR" }
+          ]
+        },
+        {
+          "famille": "pollen",
+          "nom": "Pollen",
+          "sous_titre": "CBD",
+          "prix": { "formats": [["2 g", 15], ["5 g", 30], ["15 g", 80]] },
+          "produits": [
+            { "nom": "Cali Mouss", "origine": "FR" },
+            { "nom": "Royal Cream", "origine": "FR", "nouveau": true },
+            { "nom": "3x Filtré", "origine": "FR", "nouveau": true },
+            { "nom": "Dry Press", "promo": "−30 %" }
+          ]
+        },
+        {
+          "famille": "high-effect",
+          "nom": "Résine High Effect",
+          "prix": { "formats": [["2 g", 20], ["5 g", 40], ["15 g", 100]] },
+          "produits": [
+            { "nom": "Ketama", "origine": "FR" },
+            { "nom": "Piatella", "origine": "FR" },
+            { "nom": "4x Filtré", "origine": "FR" },
+            { "nom": "Blueberry", "nouveau": true }
+          ]
+        },
+        {
+          "famille": "high-effect",
+          "nom": "Pollen High Effect",
+          "prix": { "formats": [["2 g", 20], ["5 g", 40], ["15 g", 100]] },
+          "produits": [
+            { "nom": "Tropical Punch", "origine": "FR" },
+            { "nom": "Pollen Amnésia", "origine": "CH", "nouveau": true }
+          ]
+        }
+      ],
+      "bandeau": []
+    }
+  ]
+}
