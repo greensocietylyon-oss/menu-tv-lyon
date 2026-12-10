@@ -110,41 +110,48 @@ footer { flex: none; display: flex; justify-content: space-between; align-items:
          font: italic 400 22px/1 var(--f-texte); color: var(--doux); }
 footer .droite { font: 500 20px/1 var(--f-titre); letter-spacing: .04em; font-style: normal; }
 
-/* ---------- Écran Promos ("type": "promos") : grandes cartes, pastille de remise, prix barrés ---------- */
+/* ---------- Écran Promos ("type": "promos") : cartes pleine hauteur, photo du produit, pastille de remise, prix barrés ---------- */
 body.anis { --fond: var(--gs-anis); --carte: #FFFFFF; --titre: var(--gs-vert); --doux: #3F5B47;
             background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='240' viewBox='0 0 260 240'><g fill='%2315582B' fill-opacity='.075'><g transform='translate%2865 60%29 rotate%28-18%29 scale%280.085%29 translate%28-783.0 -691.5%29'><path d='M 782,395 L 804,426 L 829,477 L 845,524 L 854,566 L 857,593 L 857,654 L 850,705 L 835,761 L 836,767 L 839,766 L 846,754 L 864,732 L 895,701 L 945,662 L 975,644 L 1010,627 L 1060,609 L 1107,600 L 1113,600 L 1116,603 L 1104,639 L 1084,681 L 1054,726 L 1031,754 L 1003,782 L 974,806 L 944,826 L 907,845 L 900,851 L 949,854 L 975,859 L 1004,868 L 1049,889 L 1082,911 L 1084,916 L 1060,929 L 1022,941 L 984,948 L 939,949 L 907,946 L 868,937 L 824,920 L 796,902 L 795,983 L 792,987 L 777,988 L 771,987 L 768,982 L 768,904 L 739,920 L 698,936 L 655,946 L 619,949 L 575,948 L 544,943 L 513,934 L 491,925 L 476,916 L 480,910 L 515,887 L 562,866 L 605,855 L 640,851 L 659,851 L 660,848 L 625,831 L 591,808 L 567,789 L 534,757 L 503,718 L 477,676 L 456,628 L 450,602 L 451,600 L 475,602 L 527,616 L 550,625 L 603,653 L 642,680 L 671,705 L 705,741 L 728,771 L 729,766 L 720,741 L 711,699 L 706,658 L 706,595 L 710,562 L 720,517 L 733,479 L 759,427 L 775,402 L 781,396 Z'/></g><g transform='translate%28195 180%29 rotate%2814%29 scale%280.085%29 translate%28-783.0 -691.5%29'><path d='M 782,395 L 804,426 L 829,477 L 845,524 L 854,566 L 857,593 L 857,654 L 850,705 L 835,761 L 836,767 L 839,766 L 846,754 L 864,732 L 895,701 L 945,662 L 975,644 L 1010,627 L 1060,609 L 1107,600 L 1113,600 L 1116,603 L 1104,639 L 1084,681 L 1054,726 L 1031,754 L 1003,782 L 974,806 L 944,826 L 907,845 L 900,851 L 949,854 L 975,859 L 1004,868 L 1049,889 L 1082,911 L 1084,916 L 1060,929 L 1022,941 L 984,948 L 939,949 L 907,946 L 868,937 L 824,920 L 796,902 L 795,983 L 792,987 L 777,988 L 771,987 L 768,982 L 768,904 L 739,920 L 698,936 L 655,946 L 619,949 L 575,948 L 544,943 L 513,934 L 491,925 L 476,916 L 480,910 L 515,887 L 562,866 L 605,855 L 640,851 L 659,851 L 660,848 L 625,831 L 591,808 L 567,789 L 534,757 L 503,718 L 477,676 L 456,628 L 450,602 L 451,600 L 475,602 L 527,616 L 550,625 L 603,653 L 642,680 L 671,705 L 705,741 L 728,771 L 729,766 L 720,741 L 711,699 L 706,658 L 706,595 L 710,562 L 720,517 L 733,479 L 759,427 L 775,402 L 781,396 Z'/></g></g></svg>"); }   /* feuille Green Society en motif très pâle */
-main.promos { display: grid; gap: 34px; align-content: center; justify-content: center; }
-.pcarte { position: relative; background: #FFFFFF; border-radius: 26px; display: flex; flex-direction: column; min-width: 0;
-          box-shadow: 0 0 0 1px rgba(21,88,43,.10), 0 14px 34px rgba(21,88,43,.14); }
-.pcarte .tete { border-radius: 26px 26px 0 0; height: calc(104px * var(--k)); padding: 0 calc(28px * var(--k)); gap: calc(16px * var(--k)); }
-.pcarte .pastille { width: calc(70px * var(--k)); height: calc(70px * var(--k)); }
-.pcarte .pastille svg { width: calc(42px * var(--k)); height: calc(42px * var(--k)); }
-.pcarte .nom { font-size: calc(30px * var(--k)); }
-.pcarte .sous { font-size: calc(21px * var(--k)); }
-.pcorps { display: flex; flex-direction: column; gap: calc(18px * var(--k)); flex: 1;
-          padding: calc(36px * var(--k)) calc(38px * var(--k)) calc(34px * var(--k)); }
-.pnom { font: 500 var(--tn)/1.08 var(--f-texte); color: var(--gs-noir); min-height: calc(var(--ds) * .6);
-        padding-right: calc(var(--ds) * .82); display: flex; align-items: center; }
-.pnom .drap { margin-right: .3em; flex: none; }
-.pdisque { position: absolute; right: calc(28px * var(--k)); top: calc(104px * var(--k) - var(--ds) * .36); width: var(--ds); height: var(--ds);
+main.promos { display: grid; gap: 34px; justify-content: center; }
+.pcarte { position: relative; background: #FFFFFF; border-radius: 28px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+          box-shadow: 0 0 0 1px rgba(21,88,43,.10), 0 16px 38px rgba(21,88,43,.16); }
+.pcarte .tete { height: calc(96px * var(--k)); padding: 0 calc(28px * var(--k)); gap: calc(16px * var(--k)); }
+.pcarte .pastille { width: calc(66px * var(--k)); height: calc(66px * var(--k)); }
+.pcarte .pastille svg { width: calc(40px * var(--k)); height: calc(40px * var(--k)); }
+.pcarte .nom { font-size: calc(29px * var(--k)); }
+.pcarte .sous { font-size: calc(20px * var(--k)); }
+/* zone photo : fond pâle de la famille, halo, produit détouré avec ombre */
+.pphoto { position: relative; flex: 1 1 0; min-height: calc(120px * var(--k));
+          background: radial-gradient(ellipse 62% 70% at 50% 58%, #FFFFFF 0%, color-mix(in srgb, var(--pale) 55%, #FFFFFF) 55%, var(--pale) 100%); }
+.pphoto::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 9%; height: 9%; border-radius: 50%;
+                 background: radial-gradient(closest-side, rgba(26,31,27,.28), rgba(26,31,27,0)); }
+.pphoto img { position: absolute; left: 12%; right: 12%; top: 14%; bottom: 13%; width: 76%; height: 73%; object-fit: contain; z-index: 1;
+              filter: drop-shadow(0 14px 18px rgba(26,31,27,.28)); }
+.pphoto .picone { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fam); }
+.pphoto .picone svg { width: 34%; height: 34%; opacity: .5; }
+.pdisque { position: absolute; right: calc(26px * var(--k)); top: calc(96px * var(--k) - var(--ds) * .3); width: var(--ds); height: var(--ds);
            border-radius: 50%; background: var(--gs-vert); color: #FFFFFF; display: grid; place-items: center; transform: rotate(-10deg);
-           box-shadow: 0 10px 24px rgba(21,88,43,.32); z-index: 2; }
+           box-shadow: 0 10px 24px rgba(21,88,43,.35); z-index: 3; }
 .pdisque::before { content: ''; position: absolute; inset: calc(var(--ds) * .06); border-radius: 50%; border: 2px dashed rgba(225,245,186,.8); }
 .pdisque span { font: 600 calc(var(--ds) * .3)/1 var(--f-titre); letter-spacing: -.02em; white-space: nowrap; }
 .pdisque small { font-size: .55em; margin-left: .05em; }
-.ppill { align-self: flex-start; background: var(--gs-vert); color: #FFFFFF; font: 600 calc(38px * var(--k))/1 var(--f-titre);
+.pcorps { display: flex; flex-direction: column; gap: calc(14px * var(--k)); flex: none;
+          padding: calc(24px * var(--k)) calc(32px * var(--k)) calc(28px * var(--k)); }
+.pnom { font: 500 var(--tn)/1.06 var(--f-texte); color: var(--gs-noir); text-wrap: balance; }
+.ppill { align-self: flex-start; background: var(--gs-vert); color: #FFFFFF; font: 600 calc(36px * var(--k))/1 var(--f-titre);
          padding: .3em .7em .26em; border-radius: 999px; }
-.pdetail { font: italic 400 calc(30px * var(--k))/1.25 var(--f-texte); color: var(--gs-noir); opacity: .74; }
-.pprix { margin-top: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--pale);
-         border-radius: 18px; padding: calc(22px * var(--k)) calc(8px * var(--k)); }
+.pdetail { font: italic 400 calc(28px * var(--k))/1.25 var(--f-texte); color: var(--gs-noir); opacity: .74; }
+.pprix { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--pale);
+         border-radius: 18px; padding: calc(18px * var(--k)) calc(8px * var(--k)); }
 .pf { text-align: center; padding: 0 6px; min-width: 0; }
 .pf + .pf { border-left: 2px solid color-mix(in srgb, var(--fam) 22%, transparent); }
-.pf .q { font: 500 calc(26px * var(--k))/1 var(--f-titre); letter-spacing: .04em; color: var(--gs-noir); opacity: .72; }
-.pf .avant { font: 500 calc(28px * var(--k))/1 var(--f-titre); color: var(--gs-noir); opacity: .55; margin-top: calc(10px * var(--k));
+.pf .q { font: 500 calc(25px * var(--k))/1 var(--f-titre); letter-spacing: .04em; color: var(--gs-noir); opacity: .72; }
+.pf .avant { font: 500 calc(27px * var(--k))/1 var(--f-titre); color: var(--gs-noir); opacity: .55; margin-top: calc(9px * var(--k));
              text-decoration: line-through; text-decoration-thickness: 2px; white-space: nowrap; }
 .pf .apres { font: 600 var(--tp2)/1 var(--f-titre); color: var(--fam); margin-top: calc(6px * var(--k)); white-space: nowrap; letter-spacing: -.02em; }
-.pf .seul { font: 600 calc(46px * var(--k))/1.1 var(--f-titre); color: var(--fam); white-space: nowrap; }
-.pvide { grid-column: 1 / -1; text-align: center; font: italic 400 48px/1.45 var(--f-texte); color: var(--gs-vert); }
+.pf .seul { font: 600 calc(44px * var(--k))/1.1 var(--f-titre); color: var(--fam); white-space: nowrap; }
+.pvide { grid-column: 1 / -1; align-self: center; text-align: center; font: italic 400 48px/1.45 var(--f-texte); color: var(--gs-vert); }
 
 /* Alerte visible si une colonne déborde encore à la taille minimale */
 .col.deborde { outline: 6px solid #E0201B; outline-offset: -6px; }
@@ -219,7 +226,8 @@ const DRAPEAUX = {
   US: '<rect width="30" height="20" fill="#FFF"/>' + [0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 20 / 13}" width="30" height="${20 / 13}" fill="#B22234"/>`).join('') +
       '<rect width="13" height="10.77" fill="#3C3B6E"/>' + [[2.5,2.2],[6.5,2.2],[10.5,2.2],[4.5,5.4],[8.5,5.4],[2.5,8.6],[6.5,8.6],[10.5,8.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="#FFF"/>`).join('')
 };
-const drapeau = code => DRAPEAUX[String(code || '').toUpperCase()]
+// provenance affichée seulement si "provenances": true dans carte.json (retirée le 10/12/2026 à la demande de Nicolas)
+const drapeau = code => window.PROVENANCES === true && DRAPEAUX[String(code || '').toUpperCase()]
   ? `<svg class="drap" viewBox="0 0 30 20" preserveAspectRatio="none">${DRAPEAUX[String(code).toUpperCase()]}</svg>` : '';
 const svg = (nom, cls) => `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONES[nom]}</svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -297,28 +305,34 @@ if (b.length) {
 }
 }
 
-// Écran Promos : les offres « À ne pas manquer » de cet écran + toutes les variétés qui ont une promo (trouvées dans les autres écrans)
+// Écran Promos : toutes les variétés qui ont une promo (trouvées dans les autres écrans) + les lignes « À ne pas manquer » de cet écran.
+// Une ligne « À ne pas manquer » au même nom qu'une variété la complète (photo, détail) sans la doubler.
+function cle(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function chemin(p) { return !p ? '' : /^(https?:|data:|file:)/.test(p) ? p : (window.BASE || '') + p; }
 function rendrePromos() {
-  const items = [], vus = new Set(), cle = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
-  const ajouter = it => { if (!it.nom || vus.has(cle(it.nom))) return; vus.add(cle(it.nom)); items.push(it); };
-  (ECRAN.bandeau || []).forEach(b => ajouter({ ...b }));
+  const items = [], parNom = {};
+  const ajouter = it => { const k = cle(it.nom); if (!k) return;
+    if (parNom[k]) { Object.entries(it).forEach(([c, v]) => { if (v != null && v !== '') parNom[k][c] = v; }); return; }
+    parNom[k] = it; items.push(it); };
   (window.ECRANS || []).forEach(e => e.type !== 'promos' && (e.colonnes || []).forEach(c => (c.produits || []).forEach(p => {
-    if (p.promo) ajouter({ nom: p.nom, origine: p.origine, promo: p.promo, famille: c.famille, rayon: c.nom, sous: c.sous_titre,
-                           formats: c.prix && c.prix.formats });
+    if (p.promo) ajouter({ nom: p.nom, promo: p.promo, famille: c.famille, rayon: c.nom, sous: c.sous_titre, formats: c.prix && c.prix.formats });
   })));
+  (ECRAN.bandeau || []).forEach(b => ajouter({ ...b }));
+  const PH = window.PHOTOS || {}, photoDe = it => it.photo || PH[it.nom] || Object.entries(PH).find(([n]) => cle(n) === cle(it.nom))?.[1];
   const main = document.getElementById('colonnes');
   main.className = 'promos';
   if (!items.length) { main.innerHTML = `<div class="pvide">Pas d’offre en ce moment.<br>Demandez-nous les nouveautés de la semaine !</div>`; return; }
   const liste = items.slice(0, 8), n = liste.length;
-  const [cols, k] = n === 1 ? [1, 1.15] : n === 2 ? [2, 1.12] : n === 3 ? [3, .86] : n === 4 ? [2, .8] : n <= 6 ? [3, .72] : [4, .6];
-  main.style.gridTemplateColumns = n === 1 ? 'minmax(0, 1000px)' : n === 2 ? 'repeat(2, minmax(0, 860px))' : `repeat(${cols}, minmax(0, 1fr))`;
+  const [cols, rows, k] = n === 1 ? [1, 1, 1.15] : n === 2 ? [2, 1, 1.1] : n === 3 ? [3, 1, .92] : n === 4 ? [4, 1, .76] : n <= 6 ? [3, 2, .7] : [4, 2, .6];
+  main.style.gridTemplateColumns = n === 1 ? 'minmax(0, 1000px)' : n === 2 ? 'repeat(2, minmax(0, 840px))' : `repeat(${cols}, minmax(0, 1fr))`;
+  main.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
   main.style.setProperty('--k', k);
   main.innerHTML = liste.map(it => {
     const f = FAMILLES[it.famille] || FAMILLES['high-effect'];
     const pct = parseFloat(((String(it.promo || '').match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1] || '').replace(',', '.'));
     const court = it.promo && String(it.promo).replace(/\s/g, '').length <= 6;
-    const pastille = !it.promo ? '' : court
-      ? `<div class="pdisque"><span>${pct ? '−' + nombre(pct) + '<small>%</small>' : esc(it.promo)}</span></div>` : '';
+    const pastille = it.promo && court ? `<div class="pdisque"><span>${pct ? '−' + nombre(pct) + '<small>%</small>' : esc(it.promo)}</span></div>` : '';
+    const ph = photoDe(it);
     let prix = '';
     if (it.formats && it.formats.length) {
       prix = `<div class="pprix">${it.formats.map(([q, v]) => `<div class="pf"><div class="q">${esc(q)}</div>` + (pct
@@ -330,22 +344,24 @@ function rendrePromos() {
     const detail = it.detail && !(!it.formats && /·/.test(it.detail)) ? `<div class="pdetail">${esc(it.detail)}</div>` : '';
     return `<section class="pcarte" style="--fam:${f.fam};--pale:${f.pale}">
       <div class="tete"><span class="pastille">${svg(f.icone)}</span><div><div class="nom">${esc(it.rayon || f.label)}</div>${it.sous ? `<div class="sous">${esc(it.sous)}</div>` : ''}</div></div>
+      <div class="pphoto">${ph ? `<img src="${esc(chemin(ph))}" alt="">` : `<div class="picone">${svg(f.icone)}</div>`}</div>
       ${pastille}
-      <div class="pcorps"><div class="pnom"><span>${drapeau(it.origine)}${esc(it.nom)}</span></div>${!court && it.promo ? `<span class="ppill">${esc(it.promo)}</span>` : ''}${detail}${prix}</div>
+      <div class="pcorps"><div class="pnom">${esc(it.nom)}</div>${!court && it.promo ? `<span class="ppill">${esc(it.promo)}</span>` : ''}${detail}${prix}</div>
     </section>`;
   }).join('');
 }
-// tailles de l'écran Promos : les plus grandes possibles, nom sur 2 lignes au plus, rien qui dépasse
+// tailles de l'écran Promos : les plus grandes possibles, nom sur 2 lignes au plus, une vraie place pour la photo, rien qui dépasse
 function ajusterPromos() {
   const main = document.getElementById('colonnes'), k = parseFloat(main.style.getPropertyValue('--k')) || 1;
   let f = 1;
-  const poser = () => { main.style.setProperty('--tn', Math.round(78 * k * f) + 'px'); main.style.setProperty('--ds', Math.round(206 * k * f) + 'px');
-                        main.style.setProperty('--tp2', Math.round(64 * k * f) + 'px'); };
-  const trop = () => main.scrollHeight > main.clientHeight + 1 || [...main.querySelectorAll('.pnom span')].some(e => e.getBoundingClientRect().height > parseFloat(main.style.getPropertyValue('--tn')) * 1.08 * 2 + 4)
+  const poser = () => { main.style.setProperty('--tn', Math.round(74 * k * f) + 'px'); main.style.setProperty('--ds', Math.round(196 * k * f) + 'px');
+                        main.style.setProperty('--tp2', Math.round(62 * k * f) + 'px'); };
+  const trop = () => [...main.querySelectorAll('.pcarte')].some(c => c.scrollHeight > c.clientHeight + 1)
+    || [...main.querySelectorAll('.pphoto')].some(p => p.clientHeight < 200 * k)
+    || [...main.querySelectorAll('.pnom')].some(e => e.getBoundingClientRect().height > parseFloat(main.style.getPropertyValue('--tn')) * 1.06 * 2 + 4)
     || [...main.querySelectorAll('.pf')].some(e => e.scrollWidth > e.clientWidth + 1);
   poser();
   while (trop() && f > .55) { f -= .04; poser(); }
-
 }
 // Taille du texte : la même pour toutes les colonnes de l'écran, la plus grande possible (44 px max)
 // sans qu'une liste déborde en hauteur. Un nom long passe sur 2 lignes seulement si ça fait gagner au moins 2 px.

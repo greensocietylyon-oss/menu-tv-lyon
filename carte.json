@@ -7,6 +7,11 @@
     { "ecran": "resines-pollens", "duree": 20, "touche": "2" },
     { "ecran": "promos", "duree": 0, "touche": "3" }
   ],
+  "provenances": false,
+  "photos": {
+    "Moonrock High Effect": "assets/produits/moon-rock.webp",
+    "Dry Press": "assets/produits/pollen-presse.webp"
+  },
   "maintien_s": 90,
   "rafraichir_min": 5,
   "pied": {

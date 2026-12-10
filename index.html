@@ -111,7 +111,7 @@ async function depuisSheet(base) {
   for (const b of bandeau) {
     if (!g(b, 'nom') || (g(b, 'afficher') !== '' && !oui(g(b, 'afficher')))) continue;
     const e = ecranDe(g(b, 'ecran')); if (e) e.bandeau.push({ nom: g(b, 'nom'), detail: g(b, 'detail') || undefined, promo: g(b, 'promo') || undefined,
-      famille: FAMILLES[norm(g(b, 'famille'))] || undefined, origine: pays(g(b, 'pays')) || undefined });
+      famille: FAMILLES[norm(g(b, 'famille'))] || undefined, photo: g(b, 'photo') || undefined });
   }
   if (!d.ecrans.some(e => e.colonnes.some(c => c.produits.length))) throw new Error('Sheet sans variété affichable');
   // Durée 0 = écran « hors boucle » : il ne passe pas tout seul, seulement avec sa touche de télécommande (ex. Promos)
@@ -144,7 +144,7 @@ async function chargerSur() {   // ne casse jamais l'écran : en cas d'échec to
 window.donneesEcran = id => {
   const e = DONNEES.ecrans.find(x => x.id === id), theme = e.theme || (DONNEES.themes || ['clair'])[0];
   const f = e.fond ? (typeof e.fond === 'string' ? { image: e.fond } : e.fond) : null;
-  return { ECRAN: e, ECRANS: DONNEES.ecrans, THEME: theme, LOGO: LOGOS[theme] || LOGOS.clair, PIED: DONNEES.pied || {},
+  return { ECRAN: e, ECRANS: DONNEES.ecrans, PHOTOS: DONNEES.photos || {}, PROVENANCES: DONNEES.provenances === true, THEME: theme, LOGO: LOGOS[theme] || LOGOS.clair, PIED: DONNEES.pied || {},
            FOND: f ? { url: f.image, taille: f.taille, position: f.position } : null };
 };
 const prets = {};
