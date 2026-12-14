@@ -77,6 +77,9 @@ li:last-child { border-bottom: 0; }
 li > .n { white-space: nowrap; }
 ul.coupe li > .n { white-space: normal; }   /* nom long sur 2 lignes si ça permet d'écrire plus gros */
 ul.serre li { padding: .2em 0; }
+/* 2e ligne sous le nom (colonne « Détail » de l'onglet Variétés, ex. « 10 €/g fixe ») */
+li > .br { flex: 0 0 100%; height: 0; }
+li > .det { margin-top: -2px; font: 600 .62em/1.1 var(--f-titre); color: var(--fam); white-space: nowrap; }
 ul.serre .tag { font-size: 13px; padding: 6px 10px 5px; }
 .diam { width: .62em; height: .62em; color: #B5172A; flex: none; margin-left: -4px; }
 /* Drapeau du pays de culture, devant le nom (taille liée à celle du texte) */
@@ -174,6 +177,7 @@ if (EN_DIRECT) {
   Object.assign(window, parent.donneesEcran(new URLSearchParams(location.search).get('ecran')));
   // les touches de la télécommande arrivent parfois dans l'écran plutôt que dans tv.html : on les renvoie
   document.addEventListener('keydown', e => { if (parent.touche) parent.touche(e); });
+  document.addEventListener('keyup', e => { if (parent.touche) parent.touche(e); });
 }
 
 // Codification des familles (charte Green Society : pochons, étiquettes, fiches)
@@ -252,6 +256,8 @@ function prixHTML(p) {
 function produitHTML(pr) {
   let h = `<span class="n">${drapeau(pr.origine)}${esc(pr.nom)}</span>`;   // drapeau dans le nom : il reste devant si le nom passe sur 2 lignes
   if (pr.selection) h += svg('diamant', 'diam');
+  // 2e ligne (« Détail ») : sous le nom, les étiquettes NOUVEAU / promo se rangent à côté
+  if (pr.detail) h += `<span class="br"></span><span class="det">${esc(pr.detail)}</span>`;
   if (pr.nouveau) h += `<span class="tag nouveau">Nouveau</span>`;
   if (pr.promo) h += `<span class="tag promo">${esc(pr.promo)}</span>`;
   return `<li>${h}</li>`;
@@ -328,6 +334,12 @@ function rendrePromos() {
   main.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
   main.style.setProperty('--k', k);
   main.innerHTML = liste.map(it => {
+    // ligne « À ne pas manquer » sans colonne de prix : formats lus dans le Détail, ex. « 1 g 10 € · 5 g 45 € » (ou « 1 g : 10 € »)
+    if (!(it.formats && it.formats.length) && it.detail) {
+      const parts = String(it.detail).split(/[·•|;\/]/).map(x => x.trim()).filter(Boolean);
+      const fm = parts.map(x => x.match(/^(\d+(?:[.,]\d+)?\s*(?:g|gr|kg|ml|pcs?|x)?)\s*[:=\-–]?\s*(\d+(?:[.,]\d+)?)\s*€?$/i));
+      if (parts.length && fm.every(Boolean)) { it.formats = fm.map(m => [m[1].replace(/\s*(g|gr)$/i, ' g'), parseFloat(m[2].replace(',', '.'))]); it.detail = ''; }
+    }
     const f = FAMILLES[it.famille] || FAMILLES['high-effect'];
     const pct = parseFloat(((String(it.promo || '').match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1] || '').replace(',', '.'));
     const court = it.promo && String(it.promo).replace(/\s/g, '').length <= 6;
