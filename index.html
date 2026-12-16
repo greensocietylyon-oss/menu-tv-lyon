@@ -233,14 +233,15 @@ const COULEURS = { ColorF0Red: '1', ColorF1Green: '2', ColorF2Yellow: '3', Color
 const estOK = (e, k) => ['Enter', ' ', 'Select', 'Accept', 'OK', 'Ok', 'MediaPlayPause', 'MediaPlay', 'MediaPause', 'Pause', 'Play'].includes(k)
   || [13, 23, 32, 66, 179, 415, 10252].includes(e.keyCode);
 let okEnfonce = false, derniereTouche = '';
-const PAUSE_S = 30 * 60;   // la pause tient 30 min au plus, puis la boucle reprend toute seule (si on oublie)
+const PAUSE_S = 2 * 60 * 60;   // la pause tient 2 h au plus, puis la boucle reprend toute seule (si on oublie)
 window.touche = e => {
   derniereTouche = `${e.type} ${e.key}/${e.keyCode}`;
   const k = COULEURS[e.key] || COULEURS[e.keyCode] || e.key;
   if (e.type === 'keyup' && !estOK(e, k)) return;   // au relâchement, seule la touche OK compte
   if (/^[0-9]$/.test(k)) {
     const i = diapos.findIndex(x => x.touche === k);
-    if (i >= 0) { maintien = true; repere.classList.remove('fixe'); montrer(i, MAINTIEN()); annoncer('Écran fixé · OK pour reprendre'); setTimeout(() => repere.classList.remove('vu'), 2500); }
+    // choisir un écran (chiffre ou couleur) = pause fixe sur cet écran, comme OK (avant : 90 s puis la boucle reprenait)
+    if (i >= 0) { maintien = true; montrer(i, PAUSE_S); repere.classList.add('fixe'); annoncer('❚❚ Pause · OK pour reprendre'); }
   } else if (estOK(e, k)) {
     // la télé envoie parfois l'appui ET le relâchement, parfois seulement le relâchement : une seule action par pression
     if (e.type === 'keydown') { if (e.repeat || okEnfonce) return; okEnfonce = true; }
